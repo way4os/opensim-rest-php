@@ -46,11 +46,11 @@ Requires PHP with `phar.readonly` disabled (already the case for CLI by default 
 php -d phar.readonly=off dev/build-phar.php
 ```
 
-The executable is created at `bin/opensim-rest-cli` (git ignores it). Every zip and Debian package of a build has one, built from the committed sources.
+The executable is created at `bin/opensim-rest-cli`. It is committed, so that a clone runs it without a build: each release builds it again from the sources (dev/release.sh), and every zip and Debian package has one built from them.
 
 ## Command-line client
 
-On Debian and Ubuntu, the package `opensim-rest-php` installs the command `opensim-rest-cli`. Elsewhere, take the executable `opensim-rest-php/bin/opensim-rest-cli` from the zip of the [latest release](https://github.com/magicoli/opensim-rest-php/releases/latest), make sure it is executable and move it to /usr/local/bin/.
+On Debian and Ubuntu, the package `opensim-rest-php` installs the command `opensim-rest-cli`. Elsewhere, [download the executable](https://raw.githubusercontent.com/magicoli/opensim-rest-php/master/bin/opensim-rest-cli) from this repository, make sure `opensim-rest-cli` is executable and move it to /usr/local/bin/.
 
 ```bash
 chmod +x /path/to/opensim-rest-cli

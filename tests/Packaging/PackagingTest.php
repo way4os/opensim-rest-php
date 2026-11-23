@@ -1,14 +1,14 @@
 <?php
 /**
  * The Debian package and the zip, built by dev/build.sh and tried in a clean container (podman). Slow, so only when
- * asked: PACKAGING=1 vendor/bin/pest
+ * asked, with the podman connection to run it on: PACKAGING=<connection> vendor/bin/pest (never the local one by default)
  */
 
 $root = dirname(__DIR__, 2);
 $tools = trim((string) shell_exec('command -v podman')) !== '' && trim((string) shell_exec('command -v nfpm')) !== '';
 
 if (!getenv('PACKAGING')) {
-    $skip = 'slow, PACKAGING=1 to run';
+    $skip = 'slow, PACKAGING=<podman connection> to run';
 } elseif (!$tools) {
     $skip = 'podman and nfpm are needed';
 } else {
@@ -42,7 +42,7 @@ describe('Packaging', function () use ($root, $skip) {
     })->skip('' !== $skip, $skip);
 
     test('they work on Debian 12', function () use ($root) {
-        [$status, $output] = packaging_run(["$root/tests/Packaging/check"]);
+        [$status, $output] = packaging_run(["$root/tests/Packaging/check", '--connection', (string) getenv('PACKAGING')]);
 
         expect($status, $output)->toBe(0);
     })

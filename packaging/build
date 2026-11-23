@@ -12,4 +12,9 @@ dir=${STAGE_DIR:-build/opensim-rest-php}
 mode=${STAGE_MODE:-deb}
 vendor/bin/build-tools stage "$dir" "$mode"
 eval "$(vendor/bin/build-tools version)"
-php -d phar.readonly=off dev/build-phar.php "$dir" "$dir/bin/opensim-rest-cli" "$VERSION" >/dev/null
+# The executable of the build, never the committed one (git's, for the clones: dev/release.sh keeps it up to date)
+php -d phar.readonly=off dev/build-phar.php "$dir" "$dir/opensim-rest-cli.built" "$VERSION" >/dev/null
+php dev/build-phar.php --same "$dir/bin/opensim-rest-cli" "$dir/opensim-rest-cli.built" ||
+    echo "packaging/build: bin/opensim-rest-cli in git is not what the sources give (the release builds it again: dev/release.sh)" >&2
+mkdir -p "$dir/bin"
+mv "$dir/opensim-rest-cli.built" "$dir/bin/opensim-rest-cli"

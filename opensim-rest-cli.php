@@ -322,6 +322,8 @@ function read_arguments($args)
 function version($root)
 {
     $path = 0 === strpos($root, 'phar://') ? substr($root, 7) : $root;
+    // The project of the executable of a clone (bin/opensim-rest-cli) is the folder above it
+    $project = $path === $root ? $root : dirname(dirname($path));
     if (0 === strpos($path, '/usr/share/opensim-rest-php')) {
         $version = trim((string) @shell_exec("dpkg-query -W -f='\${Version}' opensim-rest-php 2>/dev/null"));
         if ('' !== $version) {
@@ -331,14 +333,14 @@ function version($root)
     if (is_file("$root/.build-version")) {
         return trim((string) file_get_contents("$root/.build-version"));
     }
-    if (file_exists("$root/.git")) {
-        $version = trim((string) @shell_exec('git -C ' . escapeshellarg($root) . ' describe --tags --always --dirty 2>/dev/null'));
+    if (file_exists("$project/.git")) {
+        $version = trim((string) @shell_exec('git -C ' . escapeshellarg($project) . ' describe --tags --always --dirty 2>/dev/null'));
         if ('' !== $version) {
             return $version;
         }
     }
 
-    return is_file("$root/.version") ? trim((string) file_get_contents("$root/.version")) . ' (development)' : 'unknown';
+    return is_file("$project/.version") ? trim((string) file_get_contents("$project/.version")) . ' (development)' : 'unknown';
 }
 
 /**

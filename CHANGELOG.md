@@ -2,7 +2,9 @@
 
 ### Unreleased
 
-- fix (build): every zip and package has its executable built from the committed sources; bin/opensim-rest-cli left to git
+- fix (build): every zip and package has its executable built from the committed sources
+- fix (release): bin/opensim-rest-cli, committed for the clones, built again from the sources and committed by dev/release.sh
+- fix (tests): tests/Packaging/check runs on a podman connection named with --connection, never the local one by default
 - doc: PHP 7.3 still runs the client, a supported PHP (8.2+) is recommended
 - fix (phar): bin/opensim-rest-cli built again from the source, --version included
 - update (php): PHP 7.3 or newer, what its code needs (checked with PHPCompatibility and run on PHP 7.3); its tests stay on 8.2
