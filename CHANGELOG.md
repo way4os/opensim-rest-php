@@ -2,6 +2,7 @@
 
 ### Unreleased
 
+- update (php): PHP 7.3 or newer, what its code needs (checked with PHPCompatibility and run on PHP 7.3); its tests stay on 8.2
 - new: `opensim-rest-cli --version`
 - new (packaging): the copyright file of the package
 

@@ -2,7 +2,8 @@
 /**
  * The PHP versions the code supports: the minimum declared in composer.json is
  * the one the code needs, and nothing in it breaks or is deprecated up to the
- * newest version it is checked against.
+ * newest version it is checked against. The tests are not the code: they run on
+ * the PHP of Pest, the one of the composer platform.
  */
 
 $root = dirname(__DIR__, 2);
@@ -11,7 +12,7 @@ $minimum = preg_replace('/^[^0-9]*/', '', $composer['require']['php'] ?? '');
 $newest = '8.5';
 
 /**
- * The PHP files git knows and does not ignore: what .gitignore leaves out is not the code of the project.
+ * The PHP files git knows and does not ignore: what .gitignore leaves out is not the code of the project, nor are its tests.
  *
  * @return list<string> Absolute paths, none when this is not a checkout.
  */
@@ -19,7 +20,7 @@ function compat_php_files(string $root): array
 {
     $files = [];
     if (is_dir("$root/.git")) {
-        exec('git -C ' . escapeshellarg($root) . ' ls-files --cached --others --exclude-standard -- "*.php"', $files);
+        exec('git -C ' . escapeshellarg($root) . ' ls-files --cached --others --exclude-standard -- "*.php" ":!tests"', $files);
     }
 
     return array_values(array_filter(array_map(fn($file) => "$root/$file", $files), 'is_file'));
@@ -30,8 +31,9 @@ describe('PHP', function () use ($root, $composer, $minimum, $newest) {
         expect($minimum)->toMatch('/^\d+\.\d+$/');
     });
 
-    test('composer platform follows the minimum', function () use ($composer, $minimum) {
-        expect($composer['config']['platform']['php'] ?? '')->toBe("$minimum.0");
+    // The platform is the PHP of the tools (Pest), which may need more than the code: never less than the minimum
+    test('composer platform is not below the minimum', function () use ($composer, $minimum) {
+        expect(version_compare($composer['config']['platform']['php'] ?? '0', "$minimum.0", '>='))->toBeTrue();
     })->depends('minimum declared in composer.json');
 
     test('tests run on the minimum or newer', function () use ($minimum) {
@@ -63,7 +65,7 @@ describe('PHP', function () use ($root, $composer, $minimum, $newest) {
             "$minimum-$newest",
             '--report=json',
             '-q',
-            ...$listed ?: [$root],
+            ...$listed ?: ["$root/class-rest.php", "$root/opensim-rest-cli.php"],
         ];
 
         $process = proc_open($command, [1 => ['pipe', 'w'], 2 => ['pipe', 'w']], $pipes);
