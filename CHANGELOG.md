@@ -2,6 +2,8 @@
 
 ### Unreleased
 
+- fix (build): every zip and package has its executable built from the committed sources; bin/opensim-rest-cli left to git
+- doc: PHP 7.3 still runs the client, a supported PHP (8.2+) is recommended
 - fix (phar): bin/opensim-rest-cli built again from the source, --version included
 - update (php): PHP 7.3 or newer, what its code needs (checked with PHPCompatibility and run on PHP 7.3); its tests stay on 8.2
 - new: `opensim-rest-cli --version`

@@ -18,6 +18,8 @@ Available commands can be found here: <http://opensimulator.org/wiki/Server_Comm
 
 PHP 7.3 or newer, with the `curl`, `libxml` and `simplexml` extensions. Working on it (its tests, Pest) needs PHP 8.2.
 
+> The client still runs on PHP 7.3 for those who need it, but such an old PHP is not recommended: use a supported PHP (8.2 or newer).
+
 On Debian and Ubuntu: `sudo apt install php-cli php-curl php-xml`.
 
 ## Prerequisites
@@ -44,11 +46,11 @@ Requires PHP with `phar.readonly` disabled (already the case for CLI by default 
 php -d phar.readonly=off dev/build-phar.php
 ```
 
-The executable is created at `bin/opensim-rest-cli`.
+The executable is created at `bin/opensim-rest-cli` (git ignores it). Every zip and Debian package of a build has one, built from the committed sources.
 
 ## Command-line client
 
-[Download the executable](https://raw.githubusercontent.com/magicoli/opensim-rest-php/master/bin/opensim-rest-cli) from this repository, make sure `opensim-rest-cli` is executable and move it to /usr/local/bin/.
+On Debian and Ubuntu, the package `opensim-rest-php` installs the command `opensim-rest-cli`. Elsewhere, take the executable `opensim-rest-php/bin/opensim-rest-cli` from the zip of the [latest release](https://github.com/magicoli/opensim-rest-php/releases/latest), make sure it is executable and move it to /usr/local/bin/.
 
 ```bash
 chmod +x /path/to/opensim-rest-cli

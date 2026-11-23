@@ -34,11 +34,13 @@ apt-get install -y -qq unzip /dist/*.deb >/dev/null 2>&1
 check "the package is installed, it depends on PHP" "dpkg -s opensim-rest-php | grep -q \"^Depends: php-cli\""
 check "its files are in /usr/share/opensim-rest-php" "[ -f /usr/share/opensim-rest-php/class-rest.php ] && [ -f /usr/share/opensim-rest-php/opensim-rest-cli.php ]"
 check "the command runs" "opensim-rest-cli --help | grep -q Usage"
+check "the executable of the package is the one of its build, it says the version of the package" "[ \"\$(php /usr/share/opensim-rest-php/bin/opensim-rest-cli --version)\" = \"opensim-rest-php \$(dpkg-query -W -f=\\\${Version} opensim-rest-php)\" ]"
 check "the library loads" "php -r \"require \\\"/usr/share/opensim-rest-php/class-rest.php\\\"; exit(class_exists(\\\"OpenSim_Rest\\\") ? 0 : 1);\""
 
 mkdir /tmp/zip && cd /tmp/zip && unzip -q /dist/*.zip
 check "the zip has the library and its vendor folder" "[ -f opensim-rest-php/class-rest.php ] && [ -f opensim-rest-php/vendor/autoload.php ]"
 check "the zip has no composer.lock, no tests" "[ ! -e opensim-rest-php/composer.lock ] && [ ! -e opensim-rest-php/tests ]"
 check "the client runs from the zip" "php opensim-rest-php/opensim-rest-cli.php --help | grep -q Usage"
+check "the zip has the executable of its build, which says its version" "php opensim-rest-php/bin/opensim-rest-cli --version | grep -q \"^opensim-rest-php \$(basename /dist/*.zip .zip | sed s/^opensim-rest-php-//)\$\""
 check "the library loads through the autoloader of the zip" "php -r \"require \\\"/tmp/zip/opensim-rest-php/vendor/autoload.php\\\"; exit(class_exists(\\\"OpenSim_Rest\\\") ? 0 : 1);\""
 exit $status'

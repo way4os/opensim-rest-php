@@ -313,18 +313,23 @@ function read_arguments($args)
 }
 
 /**
- * The version of this copy: the package that installed it, else its git version in a clone, else the one being worked on.
+ * The version of this copy: the package that installed it, else the build that made its executable (phar), else its git
+ * version in a clone, else the one being worked on.
  *
- * @param string $root The folder of the project.
+ * @param string $root The folder of the project, phar://... in the executable.
  * @return string
  */
 function version($root)
 {
-    if (0 === strpos($root, '/usr/share/opensim-rest-php')) {
+    $path = 0 === strpos($root, 'phar://') ? substr($root, 7) : $root;
+    if (0 === strpos($path, '/usr/share/opensim-rest-php')) {
         $version = trim((string) @shell_exec("dpkg-query -W -f='\${Version}' opensim-rest-php 2>/dev/null"));
         if ('' !== $version) {
             return $version;
         }
+    }
+    if (is_file("$root/.build-version")) {
+        return trim((string) file_get_contents("$root/.build-version"));
     }
     if (file_exists("$root/.git")) {
         $version = trim((string) @shell_exec('git -C ' . escapeshellarg($root) . ' describe --tags --always --dirty 2>/dev/null'));

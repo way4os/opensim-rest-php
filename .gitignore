@@ -4,6 +4,8 @@ tmp/
 .zed/
 /build/
 /dist/
+# The executable of the client, built (dev/build-phar.php, and by every build of the zip and the package)
+/bin/opensim-rest-cli
 **/.env
 .env
 .envrc

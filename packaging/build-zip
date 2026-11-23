@@ -1,0 +1,14 @@
+#!/usr/bin/env bash
+# dist/opensim-rest-php-<version>.zip, as build-tools zip makes it, with the executable of the client built from the last
+# commit (packaging/build) in bin/opensim-rest-cli
+
+set -e
+cd "$(dirname "$0")/.."
+
+name=opensim-rest-php
+eval "$(vendor/bin/build-tools version)"
+STAGE_DIR=build/zip/$name STAGE_MODE=zip packaging/build
+mkdir -p dist
+rm -f "dist/$name-$VERSION.zip"
+(cd build/zip && zip -qr "../../dist/$name-$VERSION.zip" "$name")
+echo "dist/$name-$VERSION.zip"

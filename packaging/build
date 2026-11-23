@@ -1,8 +1,15 @@
 #!/usr/bin/env bash
-# Prepares what the Debian package installs, in build/opensim-rest-php (build-tools stage). Run by apt-package from the
-# project root, or by dev/build.sh.
+# Prepares what the Debian package installs, in build/opensim-rest-php (build-tools stage), with the executable of the client
+# built from what was staged, the last commit. Run by apt-package from the project root, by dev/build.sh, and by
+# packaging/build-zip for the zip.
+#
+#   STAGE_DIR=DIR STAGE_MODE=deb|zip packaging/build     where and how to stage, build/opensim-rest-php and deb by default
 
 set -e
 cd "$(dirname "$0")/.."
 
-vendor/bin/build-tools stage build/opensim-rest-php deb
+dir=${STAGE_DIR:-build/opensim-rest-php}
+mode=${STAGE_MODE:-deb}
+vendor/bin/build-tools stage "$dir" "$mode"
+eval "$(vendor/bin/build-tools version)"
+php -d phar.readonly=off dev/build-phar.php "$dir" "$dir/bin/opensim-rest-cli" "$VERSION" >/dev/null
