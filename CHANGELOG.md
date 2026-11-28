@@ -1,6 +1,6 @@
 ## Changelog
 
-### Unreleased
+### 1.1.4
 
 - fix (build): every zip and package has its executable built from the committed sources
 - fix (release): bin/opensim-rest-cli, committed for the clones, built again from the sources and committed by dev/release.sh
