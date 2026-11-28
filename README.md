@@ -88,7 +88,7 @@ opensim-rest-cli show regions
 ### Method 1: Install with composer (recommended for standalone projects)
 
 ```bash
-composer require magicoli/opensim-rest-php
+composer require way4os/opensim-rest-php
 ```
 
 Then in your PHP code:

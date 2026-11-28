@@ -1,5 +1,5 @@
 {
-    "name": "magicoli/opensim-rest-php",
+    "name": "way4os/opensim-rest-php",
     "description": "OpenSimulator REST PHP library and command-line client",
     "type": "library",
     "license": "AGPL-3.0-or-later",
@@ -28,6 +28,9 @@
         "files": [
             "class-rest.php"
         ]
+    },
+    "replace": {
+        "magicoli/opensim-rest-php": "self.version"
     },
     "scripts": {
         "test": "pest"
