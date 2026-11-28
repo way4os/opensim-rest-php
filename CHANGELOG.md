@@ -1,5 +1,7 @@
 ## Changelog
 
+### Unreleased
+
 ### 1.1.4
 
 - fix (build): every zip and package has its executable built from the committed sources
