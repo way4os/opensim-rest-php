@@ -7,13 +7,14 @@ $file = getenv('CONSOLE_STATE') ?: sys_get_temp_dir() . '/console-state.json';
 $state = is_file($file) ? json_decode(file_get_contents($file), true) : ['lines' => [], 'session' => null, 'seen' => 0];
 $path = parse_url($_SERVER['REQUEST_URI'], PHP_URL_PATH);
 parse_str(file_get_contents('php://input'), $post);
-$add = function (string $text, bool $prompt = false, bool $command = false, bool $input = false) use (&$state) {
+$add = function (string $text, bool $prompt = false, bool $command = false, bool $input = false, string $level = '') use (&$state) {
     $state['lines'][] = [
         'n' => count($state['lines']) + 1,
         'text' => $text,
         'prompt' => $prompt,
         'command' => $command,
         'input' => $input,
+        'level' => $level,
     ];
 };
 $save = function () use (&$state, $file) {
@@ -26,6 +27,8 @@ if ($path === '/StartSession/') {
         exit();
     }
     $state = ['lines' => [], 'session' => 'abc-123', 'seen' => 0, 'question' => false];
+    // What the log wrote before the session: the backlog a session gets first
+    $add('[ARCHIVER]: Saving region Sim1', false, false, false, 'normal');
     $add('Region (Sim1) # ', true, true);
     $save();
     echo '<?xml version="1.0"?><ConsoleSession><SessionID>abc-123</SessionID><Prompt>Region (Sim1) # </Prompt></ConsoleSession>';
@@ -41,6 +44,8 @@ if ($path === '/StartSession/') {
         $add('Created ' . ($cmd === '' ? 'nobody' : $cmd) . ' &amp; done');
         $add('Region (Sim1) # ', true, true);
     } elseif ($cmd === 'show info') {
+        // A log line written while the command runs (another thread of the simulator) is no answer to it
+        $add('[GETASSET]: asset 00000000-0000-0000-0000-000000000001 not found', false, false, false, 'normal');
         $add('Version: OpenSim 0.9.3.0');
         $add('Region (Sim1) # ', true, true);
     } elseif ($cmd === 'create thing') {
@@ -58,8 +63,9 @@ if ($path === '/StartSession/') {
             continue;
         }
         printf(
-            '<Line Number="%d" Level="" Prompt="%s" Command="%s" Input="%s">%s</Line>',
+            '<Line Number="%d" Level="%s" Prompt="%s" Command="%s" Input="%s">%s</Line>',
             $l['n'],
+            $l['level'] ?? '',
             $l['prompt'] ? 'true' : 'false',
             $l['command'] ? 'true' : 'false',
             $l['input'] ? 'true' : 'false',

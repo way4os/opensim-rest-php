@@ -101,6 +101,8 @@ describe('OpenSim_Rest commands', function () {
         $result = console_session()->command('show info');
 
         expect($result['lines'])->toBe(['Version: OpenSim 0.9.3.0']);
+        // The log lines written meanwhile apart, never in the answer
+        expect($result['log'])->toBe(['[GETASSET]: asset 00000000-0000-0000-0000-000000000001 not found']);
         expect($result['question'])->toBeFalse();
         expect($result['closed'])->toBeFalse();
     });

@@ -172,6 +172,7 @@ class OpenSim_Rest
      * @param float  $wait Seconds to wait for the console to be ready again.
      * @return array {
      *   @type string[] $lines    The lines the console wrote as an answer.
+     *   @type string[] $log      The lines of the log written meanwhile (another thread of the instance), no answer.
      *   @type string   $prompt   The last prompt of the console.
      *   @type bool     $question The console asks a question (answer it with the next call).
      *   @type bool     $closed   The connection is gone.
@@ -181,6 +182,7 @@ class OpenSim_Rest
     {
         $result = [
             'lines' => [],
+            'log' => [],
             'prompt' => $this->prompt,
             'question' => false,
             'closed' => false,
@@ -230,6 +232,11 @@ class OpenSim_Rest
                     $result['prompt'] = $entry['text'];
                     $result['question'] = !$entry['command'];
                     return $result;
+                }
+                // A line of the log (it has a level), written meanwhile by another thread, is no answer to the command
+                if ('' !== $entry['level']) {
+                    $result['log'][] = $entry['text'];
+                    continue;
                 }
                 $result['lines'][] = $entry['text'];
             }
@@ -287,7 +294,7 @@ class OpenSim_Rest
      * Reads the lines the console wrote since the last reading.
      *
      * @param float $timeout Seconds to wait for lines when there are none.
-     * @return array[]|null Entries with text, input, prompt and command, or null when the console is gone.
+     * @return array[]|null Entries with text, level, input, prompt and command, or null when the console is gone.
      */
     private function read($timeout)
     {
@@ -307,6 +314,8 @@ class OpenSim_Rest
             foreach ($xml->Line as $line) {
                 $entries[] = [
                     'text' => (string) $line,
+                    // The log writes its lines with their level (normal, warn, error...), the answers of a command have none
+                    'level' => (string) $line['Level'],
                     'input' => (string) $line['Input'] === 'true',
                     'prompt' => (string) $line['Prompt'] === 'true',
                     'command' => (string) $line['Command'] === 'true',

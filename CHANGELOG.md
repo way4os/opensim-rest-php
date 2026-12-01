@@ -2,6 +2,8 @@
 
 ### Unreleased
 
+- fix (command): the log lines written while a command runs are kept apart, never in its answer
+
 ### 1.1.4
 
 - fix (build): every zip and package has its executable built from the committed sources
