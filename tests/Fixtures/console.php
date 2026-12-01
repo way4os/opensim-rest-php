@@ -27,8 +27,11 @@ if ($path === '/StartSession/') {
         exit();
     }
     $state = ['lines' => [], 'session' => 'abc-123', 'seen' => 0, 'question' => false];
-    // What the log wrote before the session: the backlog a session gets first
+    // What the console wrote before the session, the backlog a session gets first: the log, and the commands of an earlier
+    // session with their answers and prompts
     $add('[ARCHIVER]: Saving region Sim1', false, false, false, 'normal');
+    $add('show info', false, false, true);
+    $add('Version: an answer of before');
     $add('Region (Sim1) # ', true, true);
     $save();
     echo '<?xml version="1.0"?><ConsoleSession><SessionID>abc-123</SessionID><Prompt>Region (Sim1) # </Prompt></ConsoleSession>';

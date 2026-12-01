@@ -157,8 +157,23 @@ class OpenSim_Rest
 
         $this->sessionID = (string) $xml->SessionID;
         $this->prompt = (string) $xml->Prompt;
+        $this->drain();
 
         return $this->sessionID;
+    }
+
+    /**
+     * Reads what the console wrote before the session (its scrollback: the log, the commands of earlier sessions and their
+     * answers), which is no answer to a command of this one.
+     */
+    private function drain()
+    {
+        for ($round = 0; $round < 20; $round++) {
+            $entries = $this->read(0.5);
+            if (empty($entries)) {
+                return;
+            }
+        }
     }
 
     /**
@@ -220,8 +235,9 @@ class OpenSim_Rest
                 usleep(100000);
             }
             foreach ($entries as $entry) {
+                // The echo of this line: an earlier one typed again is not
                 if ($entry['input']) {
-                    $echoed = true;
+                    $echoed = $echoed || trim($entry['text']) === trim($line);
                     continue;
                 }
                 if (!$echoed) {
