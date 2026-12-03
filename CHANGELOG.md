@@ -1,6 +1,6 @@
 ## Changelog
 
-### Unreleased
+### 1.1.5
 
 - fix (command): the log lines written while a command runs are kept apart, never in its answer
 - fix (session): the scrollback of the console read at the start, never taken for the answer of a command
